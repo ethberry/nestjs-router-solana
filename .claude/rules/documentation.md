@@ -43,11 +43,11 @@ Update an existing note instead of creating a parallel one. A note describes the
 - **Keys and secrets.** Never write a secret. Committed test keys: describe only public, well-known ones (for example the Besu test accounts), by address and with a link to their source.
 
 ```md
-<!-- Bad: history and current values -->
+<!-- ❌ BAD — history and current values -->
 The form now submits raw values; until mui-form 16.1.1 it submitted the schema output.
 The throttler allows 100 requests per minute.
 
-<!-- Good: current behaviour, names only -->
+<!-- ✅ GOOD — current behaviour, names only -->
 A form submits the values its inputs hold; the schema only validates.
 The throttler limits come from `THROTTLE_TTL` and `THROTTLE_LIMIT`.
 ```
@@ -69,6 +69,11 @@ A question asked only in chat is lost when the context ends. Hard rules:
 2. **No weight filter.** Every unanswered question goes there: speed and test-cycle time, refactoring, design, tooling, dependencies, a choice between two next steps, a request from another session that needs the user's yes. "It is only an optimisation" or "it is a side remark" is not a reason to skip it.
 3. **Its own issue, never a clause.** Not a sentence inside another issue's text, not the reply text only.
 4. **Self-check before ending the turn.** Every question to the user in the reply has its `needs-decision` issue; a question asked earlier and still unanswered is asked again and its issue stays open until answered. Missing one is a mistake to admit in the reply.
+5. **Only the user's word removes `needs-decision` (the user's rule, 2026-12-03).** The label comes off when the user has answered this question, or answered an equivalent one: two issues that ask the same thing are resolved together by one answer, and the second issue's comment quotes that answer and links the issue where it was given. Neither an agent-kit rule, nor a "this is an obvious bug", nor the Coordinator, nor a parent session takes the label off or takes the issue into work. If you think a rule already settles it, say so to the user as the recommendation and wait.
+
+### `on-hold`: never touched
+
+The user's rule (2026-12-03): an issue labelled `on-hold` is not done, not started, not given to a session, not split, not prototyped and not "prepared", in any repository and by any session, the Coordinator included. Nobody but the user removes the label, in any case: not on a rule, not on an equivalent answer, not on another session's request. Mentioning it in a batch, a plan or a message as work to do is already a breach. When the user wants it done, the user removes the label or says so in chat, and only then does it become an ordinary issue.
 
 ## Architecture decision records (`docs/adr/`)
 
@@ -109,6 +114,16 @@ The user's hard rule (2026-12-01): the work that is left lives only in GitHub is
 - A question to the user is a `needs-decision` issue (above). What waits on input only an outside party can supply (a deploy, a key, console access, a third party) is an issue labelled `blocked` saying who supplies what.
 - Security holes and data loss are labelled `security` and named in the report every time until they are taken into work; never in a public repository's issues (`workflow` rule, "Bugs are GitHub issues").
 - Open issues in the repositories you own. A finding in a repository another session owns goes to the Coordinator, who opens it at the owner; you tell the user.
+
+### Epics
+
+The user's rule (2026-12-03, agent-kit#4): work bigger than one change is grouped in an epic, so everyone sees what each issue is for and how far the whole has come.
+
+- **What an epic is.** An issue labelled `epic`, in the repository that owns the goal. It states the goal in one sentence and what makes it done. Its parts are GitHub **sub-issues**, which may live in any repository of the organization. GitHub shows the progress (closed / total) by itself. No hand-kept checkbox lists, because they go stale.
+- **When to make one.** When a goal spans several repositories or packages, or needs several issues that only make sense together (a contracts release adopted across apps, a dependency replaced in every package, a security theme). One issue with one PR is not an epic.
+- **Every issue that belongs to an epic is attached to it when the issue is opened** (`gh api repos/<o>/<r>/issues/<epic>/sub_issues -f sub_issue_id=<issue id>`). Comments on the progress go on the child issues; the epic gets a comment only when its scope or "done when" changes.
+- **Labels on an epic.** `on-hold` and `needs-decision` work on an epic exactly as on any issue. An epic labelled `on-hold` holds all its children, whatever labels they carry. The epic body names what holds it.
+- **Closing.** The Coordinator closes an epic when every child is closed and its "done when" holds. Sessions report and plan by epic. A batch names the epic each issue serves.
 
 ## Names and keys
 

@@ -7,6 +7,7 @@
     "^(\\.{1,2}/.*)\\.js$": "$1"
   },
   "preset": "ts-jest/presets/default-esm",
+  "reporters": ["default"],
   "rootDir": "src",
   "testEnvironment": "node",
   "testMatch": ["**/*.spec.ts"],

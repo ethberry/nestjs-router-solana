@@ -164,7 +164,7 @@ A method that needs a field from one class takes that class. A method that needs
 ### One class
 
 ```ts
-// Bad — a local alias for fields TransactionEntity already has
+// ❌ BAD — a local alias for fields TransactionEntity already has
 type Tx = Pick<TransactionEntity, 'accountId' | 'type'>;
 
 function isForeignReward(tx: Tx, accountId: string) {
@@ -173,7 +173,7 @@ function isForeignReward(tx: Tx, accountId: string) {
 ```
 
 ```ts
-// Good — the entity is the parameter
+// ✅ GOOD — the entity is the parameter
 function isForeignReward(tx: TransactionEntity, accountId: string) {
   return tx.accountId !== accountId && tx.type === NormalizedLedgerChainTxType.REWARD;
 }
@@ -182,7 +182,7 @@ function isForeignReward(tx: TransactionEntity, accountId: string) {
 ### The class that owns the field
 
 ```ts
-// Bad — both queries, then a search for a field only one of them has
+// ❌ BAD — both queries, then a search for a field only one of them has
 function applySourceTypeFilter(
   conditions: FindOptionsWhere<TransactionEntity>,
   input: GetTransactionsQueryDTO | GetOrdersQueryDTO,
@@ -194,7 +194,7 @@ function applySourceTypeFilter(
 ```
 
 ```ts
-// Good — sourceType lives on the transactions query
+// ✅ GOOD — sourceType lives on the transactions query
 function applySourceTypeFilter(
   conditions: FindOptionsWhere<TransactionEntity>,
   input: GetTransactionsQueryDTO,
@@ -208,7 +208,7 @@ function applySourceTypeFilter(
 ### A field both classes already have
 
 ```ts
-// Bad — a new interface that copies fromDate and toDate
+// ❌ BAD — a new interface that copies fromDate and toDate
 interface DatedQuery {
   fromDate?: Date;
   toDate?: Date;
@@ -222,7 +222,7 @@ function applyDateFilters(conditions: FindOptionsWhere<TransactionEntity>, input
 ```
 
 ```ts
-// Good — both query classes already declare these fields
+// ✅ GOOD — both query classes already declare these fields
 function applyDateFilters(
   conditions: FindOptionsWhere<TransactionEntity>,
   input: GetTransactionsQueryDTO | GetOrdersQueryDTO,
@@ -236,26 +236,26 @@ function applyDateFilters(
 ### The enum
 
 ```ts
-// Bad — the same two values, written as strings
+// ❌ BAD — the same two values, written as strings
 const orderUiTypes = ['BUY', 'SWAP'] as const;
 ```
 
 ```ts
-// Good — the enum that already names them
+// ✅ GOOD — the enum that already names them
 const orderUiTypes = [UiTransactionType.BUY, UiTransactionType.SWAP];
 ```
 
 ### A string union
 
 ```ts
-// Bad — a union of the strings the enum already has
+// ❌ BAD — a union of the strings the enum already has
 function isOrderUiType(uiType: 'BUY' | 'SWAP') {
   return uiType === 'BUY' || uiType === 'SWAP';
 }
 ```
 
 ```ts
-// Good — the same check on the enum
+// ✅ GOOD — the same check on the enum
 function isOrderUiType(uiType: UiTransactionType) {
   return uiType === UiTransactionType.BUY || uiType === UiTransactionType.SWAP;
 }
@@ -264,7 +264,7 @@ function isOrderUiType(uiType: UiTransactionType) {
 ### A type alias for a string union
 
 ```ts
-// Bad — a type that only names a string union
+// ❌ BAD — a type that only names a string union
 type OrderUiType = 'BUY' | 'SWAP';
 
 function isOrder(uiType: OrderUiType) {
@@ -273,7 +273,7 @@ function isOrder(uiType: OrderUiType) {
 ```
 
 ```ts
-// Good — that union is already UiTransactionType
+// ✅ GOOD — that union is already UiTransactionType
 function isOrder(uiType: UiTransactionType) {
   return uiType === UiTransactionType.BUY;
 }
@@ -290,14 +290,14 @@ When code works with a fixed set of string values and no enum names them yet, cr
 The only strings left are the discriminants of a third-party library's own types (for example the AI SDK's `part.type === 'text-delta'`).
 
 ```ts
-// Bad — the set lives only in a union and in literals scattered over the code
+// ❌ BAD — the set lives only in a union and in literals scattered over the code
 type TransactionSort = 'DATE_DESC' | 'DATE_ASC' | 'AMOUNT_DESC';
 
 if (sort === 'DATE_DESC') { ... }
 ```
 
 ```ts
-// Good — one enum, used by the type, the checks and the schema
+// ✅ GOOD — one enum, used by the type, the checks and the schema
 export enum TransactionSort {
   DATE_DESC = 'DATE_DESC',
   DATE_ASC = 'DATE_ASC',
@@ -323,7 +323,7 @@ This covers statuses, types, reasons, and key columns whose values the code know
 - **A table we only read** gets the TypeScript enum of the values its column holds. The column type is the owner's business, but the code must never spell the values as raw strings.
 
 ```ts
-// Bad — the database knows 'REFUSED', the code repeats it as a string
+// ❌ BAD — the database knows 'REFUSED', the code repeats it as a string
 @Column({ type: 'varchar' })
 status: string;
 
@@ -331,7 +331,7 @@ if (message.status === 'REFUSED') { ... }
 ```
 
 ```ts
-// Bad — a union of three strings looks typed, but the set lives apart from the database: a value added in a
+// ❌ BAD — a union of three strings looks typed, but the set lives apart from the database: a value added in a
 // migration and forgotten here (or the other way round) still compiles, and every check repeats a literal
 @Column({ type: 'varchar' })
 status: 'COMPLETE' | 'REFUSED' | 'ERROR';
@@ -340,7 +340,7 @@ if (message.status === 'REFUSED') { ... }
 ```
 
 ```ts
-// Good — one TypeScript enum, one database enum type, the same three values
+// ✅ GOOD — one TypeScript enum, one database enum type, the same three values
 export enum MessageStatus {
   COMPLETE = 'COMPLETE',
   REFUSED = 'REFUSED',
@@ -359,13 +359,13 @@ await queryRunner.query(`CREATE TYPE "message_status_enum" AS ENUM ('COMPLETE', 
 ### A real instance
 
 ```ts
-// Bad — an empty object cast to the class
+// ❌ BAD — an empty object cast to the class
 const query = {} as GetTransactionsQueryDTO;
 query.uiType = UiTransactionType.SEND;
 ```
 
 ```ts
-// Good — plainToInstance returns the class
+// ✅ GOOD — plainToInstance returns the class
 const query = plainToInstance(GetTransactionsQueryDTO, {
   uiType: UiTransactionType.SEND,
 });
