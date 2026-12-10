@@ -1,4 +1,4 @@
 {
-  "stacks": ["typescript", "nestjs", "npm-workspaces", "jest"],
+  "stacks": ["typescript", "nestjs", "npm-workspaces", "vitest"],
   "targets": ["claude"]
 }
