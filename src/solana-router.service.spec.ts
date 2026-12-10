@@ -155,21 +155,27 @@ describe("SolanaRouterService on the local node", function () {
     expect(changes).toEqual([`${payer.address} ${mint} -5000000`, `${merchant.address} ${mint} 5000000`].sort());
   });
 
-  it("by default reads at finalized: a transfer arrives once its slot is finalized", async function () {
-    const [payer, merchant] = await Promise.all([fundedPayer(), generateKeyPairSigner()]);
-    const reader = await startReader(await currentSlot(), { MERCHANT: [merchant.address] }, true);
-    module = reader.module;
+  // The node finalizes a slot about 32 slots after it (0.4 s each), measured at 15 seconds for this test: the testing
+  // rule's exception for tests on a real chain; every other test keeps Vitest's default timeout.
+  it(
+    "by default reads at finalized: a transfer arrives once its slot is finalized",
+    { timeout: 30000 },
+    async function () {
+      const [payer, merchant] = await Promise.all([fundedPayer(), generateKeyPairSigner()]);
+      const reader = await startReader(await currentSlot(), { MERCHANT: [merchant.address] }, true);
+      module = reader.module;
 
-    const sentAt = await send(payer, [transferSol(payer, merchant.address, SOL), memo("finalized")]);
-    await waitFor(() => reader.received.lastSlot >= sentAt);
-    const finalized = await rpc.getSlot({ commitment: "finalized" }).send();
+      const sentAt = await send(payer, [transferSol(payer, merchant.address, SOL), memo("finalized")]);
+      await waitFor(() => reader.received.lastSlot >= sentAt);
+      const finalized = await rpc.getSlot({ commitment: "finalized" }).send();
 
-    expect(reader.received.transfers.MERCHANT.filter(t => t.owner === merchant.address).map(t => t.memo)).toEqual([
-      ["finalized"],
-    ]);
-    // the reader never went past the finalized slot
-    expect(reader.received.lastSlot <= finalized).toEqual(true);
-  });
+      expect(reader.received.transfers.MERCHANT.filter(t => t.owner === merchant.address).map(t => t.memo)).toEqual([
+        ["finalized"],
+      ]);
+      // the reader never went past the finalized slot
+      expect(reader.received.lastSlot <= finalized).toEqual(true);
+    },
+  );
 
   it("resumes after a restart from the saved cursor: nothing lost, nothing read twice", async function () {
     const [payer, merchant] = await Promise.all([fundedPayer(), generateKeyPairSigner()]);

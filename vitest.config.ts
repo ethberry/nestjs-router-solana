@@ -10,8 +10,6 @@ export default defineConfig({
     environment: "node",
     // the specs share the local node and its accounts: one file at a time
     fileParallelism: false,
-    // the chain test waits for real blocks (the testing rule's exception for chain tests)
-    testTimeout: 60000,
     // a line per test as it ends
     reporters: ["verbose"],
   },
