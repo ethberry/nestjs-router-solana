@@ -50,6 +50,7 @@ Adds to the `testing` rule; Nest-specific mocking is in `testing-nest`.
 // backend/apps/admin-api/jest.config.json
 // backend/apps/market-api/jest.config.json
 ```
+
 - The environment is `node` for logic, `jsdom` for components. Components that call the API or use streams use the shared fetch-enabled jsdom environment, not a mock of `fetch`.
 - Tests sit next to the source in `src/`. A new test uses the file suffix its own package already uses (`*.test.ts(x)` or `*.spec.ts`); the package decides, not the repository.
 - Every test file matches `testMatch`. A spec that the config does not pick up never runs: when adding a file or changing `testMatch`, check the test count. Integration tests that need real cloud credentials have their own suffix (`*.integration.spec.ts`) and script, and say in the file which env they need.

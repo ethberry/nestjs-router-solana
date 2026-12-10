@@ -16,6 +16,7 @@ The user's rule (2026-11-19): do not create new entities when what exists is eno
   - a new environment variable (the user's decision 2026-12-02): any new key read from `process.env` or `ConfigService`, in an app or in a package. A key that a standard or a library already defines (for example the domain list that EIP-4361 requires) is still a new variable and still needs the yes. Prefer a value the code already has or a constant.
 
   Before creating one, stop and ask the user in your own chat, through the Coordinator if you are a child session. Say what would go into it, which places would use it, and the alternative without a new package. Neither the Coordinator nor a parent session can give this yes; only the user can. Moving code into an existing package is not a new package.
+
 - No custom generators or build scripts where the standard means of the stack work (the compiler's own output, the framework's own features).
 - When choosing between options, pick the one that adds the fewest new things; "it would be nicer" is not a reason to add one.
 - **Do not create a type that is a part of an existing one.** If a function needs some fields of an entity the callers already have, it takes that entity. A caller that lacks the entity builds it from the parts it has, with a comment saying why, rather than every caller switching to a new narrower type.

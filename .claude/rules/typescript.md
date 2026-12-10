@@ -78,13 +78,13 @@ for (const key of keys) out.push(map[key]!);
 
 ```ts
 // ❌ BAD — admit defeat to the wire format, then “fix” it upstairs
-const row = await loadRow() as { tags: string[] };
+const row = (await loadRow()) as { tags: string[] };
 return row.tags.map(t => t as Tag).filter(Boolean) as Tag[];
 ```
 
 ```ts
 // ✅ GOOD — you own the schema; assert the type you stored
-const row = await loadRow() as { tags: Tag[] };
+const row = (await loadRow()) as { tags: Tag[] };
 return row.tags;
 ```
 
@@ -92,10 +92,7 @@ return row.tags;
 
 ```ts
 // ❌ BAD — classic “I don’t trust my own types” lasagna (layers of ?? until meaning dies)
-const displayName =
-  row?.user?.profile?.name?.trim?.() ??
-  row?.user?.email?.split?.("@")?.[0] ??
-  "Guest";
+const displayName = row?.user?.profile?.name?.trim?.() ?? row?.user?.email?.split?.("@")?.[0] ?? "Guest";
 ```
 
 ```ts
@@ -152,7 +149,7 @@ Namespace imports are only justified when the module is consumed as a bag of man
 **Example (named import from a package):**
 
 ```ts
-import { createHash } from 'node:crypto';
+import { createHash } from "node:crypto";
 ```
 
 ## Types
@@ -165,7 +162,7 @@ A method that needs a field from one class takes that class. A method that needs
 
 ```ts
 // ❌ BAD — a local alias for fields TransactionEntity already has
-type Tx = Pick<TransactionEntity, 'accountId' | 'type'>;
+type Tx = Pick<TransactionEntity, "accountId" | "type">;
 
 function isForeignReward(tx: Tx, accountId: string) {
   return tx.accountId !== accountId && tx.type === NormalizedLedgerChainTxType.REWARD;
@@ -187,7 +184,7 @@ function applySourceTypeFilter(
   conditions: FindOptionsWhere<TransactionEntity>,
   input: GetTransactionsQueryDTO | GetOrdersQueryDTO,
 ) {
-  if ('sourceType' in input && input.sourceType) {
+  if ("sourceType" in input && input.sourceType) {
     conditions.sourceType = In([input.sourceType]);
   }
 }
@@ -195,10 +192,7 @@ function applySourceTypeFilter(
 
 ```ts
 // ✅ GOOD — sourceType lives on the transactions query
-function applySourceTypeFilter(
-  conditions: FindOptionsWhere<TransactionEntity>,
-  input: GetTransactionsQueryDTO,
-) {
+function applySourceTypeFilter(conditions: FindOptionsWhere<TransactionEntity>, input: GetTransactionsQueryDTO) {
   if (input.sourceType) {
     conditions.sourceType = In([input.sourceType]);
   }
@@ -237,7 +231,7 @@ function applyDateFilters(
 
 ```ts
 // ❌ BAD — the same two values, written as strings
-const orderUiTypes = ['BUY', 'SWAP'] as const;
+const orderUiTypes = ["BUY", "SWAP"] as const;
 ```
 
 ```ts
@@ -249,8 +243,8 @@ const orderUiTypes = [UiTransactionType.BUY, UiTransactionType.SWAP];
 
 ```ts
 // ❌ BAD — a union of the strings the enum already has
-function isOrderUiType(uiType: 'BUY' | 'SWAP') {
-  return uiType === 'BUY' || uiType === 'SWAP';
+function isOrderUiType(uiType: "BUY" | "SWAP") {
+  return uiType === "BUY" || uiType === "SWAP";
 }
 ```
 
@@ -265,10 +259,10 @@ function isOrderUiType(uiType: UiTransactionType) {
 
 ```ts
 // ❌ BAD — a type that only names a string union
-type OrderUiType = 'BUY' | 'SWAP';
+type OrderUiType = "BUY" | "SWAP";
 
 function isOrder(uiType: OrderUiType) {
-  return uiType === 'BUY';
+  return uiType === "BUY";
 }
 ```
 
@@ -380,10 +374,10 @@ const query = plainToInstance(GetTransactionsQueryDTO, {
 
 Not used any more; no new code, dependency or helper on them, and existing usages are migrated as their own change (a whole file or module at a time):
 
-| Retired | Instead |
-|---|---|
-| ethers | viem |
-| yup (and `@ethberry/yup-rules*`) | zod (`@ethberry/zod-rules*`) |
+| Retired                                                     | Instead                                                           |
+| ----------------------------------------------------------- | ----------------------------------------------------------------- |
+| ethers                                                      | viem                                                              |
+| yup (and `@ethberry/yup-rules*`)                            | zod (`@ethberry/zod-rules*`)                                      |
 | draft-js (and `@ethberry/mui-draft-js`, `mui-inputs-draft`) | Lexical (`@ethberry/mui-lexical`, `@ethberry/mui-inputs-lexical`) |
 
 An exception is allowed only where a third-party SDK requires the retired library (for example an SDK that accepts only an ethers signer); it has an issue in the repository with the reason, and is not rewritten without tests.

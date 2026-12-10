@@ -91,17 +91,17 @@ const { amount } = event.args;
 
 A slow stage must never be the first thing to find an error a quick check finds in seconds (a build that runs half an hour and then fails on a lint error or a typo). Before each slow stage, run its quick check on **only the files you changed** (`git diff --name-only` against the base plus untracked files), and start the slow stage only when the quick check is green. The order is always: quick checks first, then the slow stages, the cheapest first; stop at the first failure, fix, and restart from the quick check of that stage.
 
-| Stage (slow) | Quick check before it (seconds) |
-|---|---|
-| Format (prettier over the repo) | `prettier --check` on the changed files |
-| Lint (eslint / solhint over the repo) | eslint / solhint on the changed files only |
-| Typecheck (`tsc` over a project) | `tsc --noEmit` of the changed package only (its `tsconfig`), or the IDE / `tsc` on the changed files; for Solidity, `hardhat compile` (incremental: recompiles only changed sources) |
-| Build (`nest build`, webpack, `build:full`, lerna build) | lint + typecheck of the changed files and packages are green; build the changed package alone (`lerna run build --scope <pkg>`) before the whole monorepo |
-| Tests, affected (the specs the change touches) | lint + typecheck of the changed files green; the code compiles |
-| Tests, full suite (only with the user's permission, `testing` rule) | the affected specs green, lint + typecheck green, the build of the changed packages green |
-| Codegen / migrations / contract artifacts | the source compiles; run the generator for the changed module only first |
-| Publish / release | the touched specs and the build green on the exact commit being released (the full suite only with the user's permission); `git status` clean; `npm pack --dry-run` (or `lerna changed`) shows the expected files and versions |
-| Static analysis (slither, audits) | `hardhat compile` green; run it on the changed contracts first (`slither <file>` / a filter) |
+| Stage (slow)                                                        | Quick check before it (seconds)                                                                                                                                                                                                |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Format (prettier over the repo)                                     | `prettier --check` on the changed files                                                                                                                                                                                        |
+| Lint (eslint / solhint over the repo)                               | eslint / solhint on the changed files only                                                                                                                                                                                     |
+| Typecheck (`tsc` over a project)                                    | `tsc --noEmit` of the changed package only (its `tsconfig`), or the IDE / `tsc` on the changed files; for Solidity, `hardhat compile` (incremental: recompiles only changed sources)                                           |
+| Build (`nest build`, webpack, `build:full`, lerna build)            | lint + typecheck of the changed files and packages are green; build the changed package alone (`lerna run build --scope <pkg>`) before the whole monorepo                                                                      |
+| Tests, affected (the specs the change touches)                      | lint + typecheck of the changed files green; the code compiles                                                                                                                                                                 |
+| Tests, full suite (only with the user's permission, `testing` rule) | the affected specs green, lint + typecheck green, the build of the changed packages green                                                                                                                                      |
+| Codegen / migrations / contract artifacts                           | the source compiles; run the generator for the changed module only first                                                                                                                                                       |
+| Publish / release                                                   | the touched specs and the build green on the exact commit being released (the full suite only with the user's permission); `git status` clean; `npm pack --dry-run` (or `lerna changed`) shows the expected files and versions |
+| Static analysis (slither, audits)                                   | `hardhat compile` green; run it on the changed contracts first (`slither <file>` / a filter)                                                                                                                                   |
 
 - Before the first slow stage in a repository, find out which quick variant each tool offers there (the package scripts, a `--scope`, a file argument, an incremental flag) and use it; if a stage has no quick variant, say so before starting the slow one.
 - In the script that runs the stages (`long-running` rule, Variant 1), the quick checks are the first `[k/N]` steps, each with its exit code, and the script stops (`exit 1`) on the first failing step instead of going on to the next stage.
@@ -121,15 +121,15 @@ The user's rule (2026-11-19): fixing happens many times, releasing happens once.
 
 One agent session owns each area. The user decides finally.
 
-| Session | Owns |
-|---|---|
-| **Coordinator** | relaying between sessions, the order of work (epics and labels on the issues), agent-kit itself |
-| **Packages** | the `@ethberry/*` package monorepos (common, license, mui, nestjs and their `-eth` repos), `nestjs-sqs`, `mui-lexical`, `eslint-config` |
-| **Framework** | the `framework` app, the main consumer, and its dev and e2e stands |
-| **Contracts** | contract coordination; a session of its own per network — **EVM** (`contracts-evm` with `@ethberry/framework-contracts`, `library-evm` with `@ethberry/contracts-*`), **Tron**, **Solana**, **TON** |
-| **Chain readers** | `nestjs-router-eth`, `nestjs-router-solana`, `nestjs-router-ton` |
-| **Portal** | `portal` |
-| **Docs** | the documentation site (`framework-docs`, formerly `ethberry.github.io`) |
+| Session           | Owns                                                                                                                                                                                                                          |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Coordinator**   | relaying between sessions, the order of work (epics and labels on the issues), agent-kit itself                                                                                                                               |
+| **Packages**      | the `@ethberry/*` package monorepos (common, license, mui, nestjs and their `-eth` repos), `nestjs-sqs`, `mui-lexical`, `eslint-config`                                                                                       |
+| **Framework**     | the `framework` app, the main consumer, and its dev and e2e stands                                                                                                                                                            |
+| **Contracts**     | contract coordination; a session of its own per network — **EVM** (`mechanics` with `@ethberry/mechanics`, `standards` with `@ethberry/contracts-*`, `composable` with `@ethberry/composable`), **Tron**, **Solana**, **TON** |
+| **Chain readers** | `nestjs-router-eth`, `nestjs-router-solana`, `nestjs-router-ton`                                                                                                                                                              |
+| **Portal**        | `portal`                                                                                                                                                                                                                      |
+| **Docs**          | the documentation site (`documentation`)                                                                                                                                                                                      |
 
 - An area is changed only by its owner. Every other session reads other repositories freely and never writes to them: what another side must do goes to the Coordinator, who relays it to the owner. Anything another side consumes (a package API, an ABI, EIP-712 types, an artifact path) is agreed with the consumer through the Coordinator before it is implemented.
 - The Coordinator's ok counts as the user's for commits, pushes, merges and branches; those questions never go to the user. Product, data, credential, release-of-a-major and destructive decisions do, and a decision relayed by another session is never the user's approval: it is confirmed in your own chat.
@@ -141,6 +141,7 @@ One agent session owns each area. The user decides finally.
 ✅ GOOD — Framework UI: "need the stand for 5 specs of #1251" → Coordinator: "the stand is yours; Framework is next"
           → Framework UI runs, stops the stand: "the stand is free" → Coordinator: "Framework, the stand is yours"
 ```
+
 - The shared rules come from agent-kit (`node agent-kit/sync.mjs <repo>` renders them into `.claude/rules/`); they are never edited in the repository. When the Coordinator announces a kit change, each owner commits the synced files of its repositories on a branch (`chore: sync agent-kit rules [skip ci]`) and merges it; a file the sync holds is resolved, not left behind.
 
 ## Definition of Done
