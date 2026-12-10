@@ -21,7 +21,8 @@ The organization's unit and e2e tests run on Vitest (the user, 2026-12-10, agent
 - **NestJS needs `unplugin-swc`** with decorator metadata: Vite's own transform refuses parameter decorators («Decorators are not valid here») and emits no `design:type`.
 - The environment is `node` for logic and `jsdom` for components.
 - **The reporter lists every test**: `reporters: ["verbose"]`, so a run shows a ✓/✗ line per test, in an agent's run and in a terminal alike.
-- No raised `testTimeout` / `hookTimeout` (the `testing` rule). A test that needs one has a design problem: queues shared across runs, a poll that waits, a chain range a fresh node lacks.
+- No raised `testTimeout` / `hookTimeout` in the config or on a `describe` (the `testing` rule). A test that needs one has a design problem: queues shared across runs, a poll that waits, a chain range a fresh node lacks.
+- The one exception, as in the `testing` rule: a test that waits on a real chain's blocks (TON localnet ~1 block/s, Solana finalization ~32 slots) gets `{ timeout }` on its own `it`, about twice its measured time, with a comment saying why; it still waits for a state, never for time. Every other test keeps the default.
 
 ```ts
 // ❌ BAD — aliases copied by hand, a stub swapped in, a raised timeout

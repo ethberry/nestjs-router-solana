@@ -66,7 +66,7 @@ A failed, interrupted or partially executed test must not affect any following t
 ## Waiting and timeouts
 
 - No fixed waits (`setTimeout`, `sleep`, `waitForTimeout`): wait for a state.
-- Never raise a timeout to get green: no `jest.setTimeout`, no timeout argument on `it` or a hook, no `--testTimeout`, no larger timeout in the runner config, no rerun with a longer one. A timeout means something is stuck (a database call, a queue, a provider, a port, a lock, a leftover process or container): find it.
+- Never raise a timeout to get green: no `vi.setConfig({ testTimeout })` / `jest.setTimeout`, no timeout argument on `it` or a hook, no `--testTimeout`, no larger timeout in the runner config, no rerun with a longer one. A timeout means something is stuck (a database call, a queue, a provider, a port, a lock, a leftover process or container): find it.
 - A unit or API test takes less than a second. A slower one is a defect: find where the time goes (a real delay or retry backoff, real timers, a provider that should be a stub, an app or database set up per test instead of per suite) and change the test or make the delay configuration.
 - The exception is a test that waits on a real chain's blocks or a running UI stand: it may take longer, and it still waits for a state (a receipt, an event, an element), never for time.
 
@@ -80,13 +80,13 @@ A failed, interrupted or partially executed test must not affect any following t
 
 ## Guards against lost and weakened tests
 
-- Focused tests are forbidden in every runner: `forbidOnly: true` for mocha and Playwright, `jest/no-focused-tests` as an error or `--ci` for jest. A forgotten `.only` in a shared behaviour silently drops every other test of its consumers.
+- Focused tests are forbidden in every runner: `forbidOnly: true` for mocha and Playwright, `vitest/no-focused-tests` as an error (the `tests/vitest.mjs` block of `@ethberry/eslint-config`) and `allowOnly: false` for Vitest. A forgotten `.only` in a shared behaviour silently drops every other test of its consumers.
 - When a change touches test infrastructure, dependencies or shared behaviours, compare the number of tests per package before and after; a drop is a failure until explained.
 - To watch a test fail on the old code, put the old code back with git (`git stash` of the fix, or `git checkout <base> -- <file>`) and restore it the same way, never with a second hand edit or `sed`; then check the diff before pushing.
 - Do not weaken a check to get green: no skipped tests, raised timeouts, broader matchers or mocked-out code under test. A test that cannot run in CI is reported, not deleted.
 - Stub only at the boundary of the system under test (another service, an external provider, a chain you do not run), through dependency injection or the module's public seam; keep your own code, validation and the test database real.
 - A change to build configuration (`tsconfig*`, webpack / bundler config, `package.json` exports or scripts) is verified with the production build of every app and package it affects, not only with type checks or a dev server. Name the builds in the report.
-- Test code is type-checked like production code. Test runners often only transpile (ts-jest with `isolatedModules`, Hardhat through ts-node), and `tsconfig` often excludes tests, so type errors in tests stay hidden. Each package has a `typecheck` script (`tsc --noEmit` over a config that includes the tests) and it runs in the local checks before a PR.
+- Test code is type-checked like production code. Test runners often only transpile (Vitest through esbuild/SWC, Hardhat through ts-node), and `tsconfig` often excludes tests, so type errors in tests stay hidden. Each package has a `typecheck` script (`tsc --noEmit` over a config that includes the tests) and it runs in the local checks before a PR.
 - Published code is tested as it is published when the packaging matters (for example `require()` and `import` of the built `dist` in a separate process).
 
 ## How test code is written
@@ -125,7 +125,7 @@ npm run test:e2e -- --selectProjects core-eth:e2e -- erc721-mint
 
 The user's requirement (2026-12-07): the user sees every test run's progress while it runs and can tell that it is alive, not hung. The exact commands per runner and per repository are the `run-tests` skill; read it before a run.
 
-- **Say the files first**, then run them through the repository's npm script with the exact files: `npm t -- <files>`, `npm run test:e2e -- --selectProjects <app>:e2e -- <files>`, `npm run e2e -- --project=<app> <files>`. Never the runner by name (`jest`, `node_modules/.bin/…`, `npx`).
+- **Say the files first**, then run them through the repository's npm script with the exact files: `npm t -- <files>`, `npm run test:e2e -- --selectProjects <app>:e2e -- <files>`, `npm run e2e -- --project=<app> <files>`. Never the runner by name (`vitest`, `jest`, `node_modules/.bin/…`, `npx`).
 - **Every line reaches the log file, and the progress reaches the screen.** The first pipe is `tee <file>`. No quiet flags, no redirect into a file alone, no filter before `tee`, no `timeout` around it, no scratchpad script that runs it out of sight.
 - **In the chat, foreground**; the user moves a long run to the background himself.
 - **The reporter is set in the repository's test config**, not in the command: one line per test as it ends.
@@ -140,7 +140,7 @@ The user's rule (2026-12-09): the console keeps only its last lines and drops th
 
 ```bash
 # ❌ BAD — out of sight, only into a file, or filtered with no tee: the dropped lines are gone when a test fails
-bash /private/tmp/…/scratchpad/check.sh          # inside: node_modules/.bin/jest src | grep -E 'PASS|FAIL'
+bash /private/tmp/…/scratchpad/check.sh          # inside: node_modules/.bin/vitest run src | grep -E 'PASS|FAIL'
 npm t -- src/a.spec.ts 2>&1 | tail -20
 npm t -- src/a.spec.ts > /tmp/run.log 2>&1
 npm run test:e2e -- --selectProjects core-eth:e2e -- handlers 2>&1 | grep -E "PASS|FAIL"
