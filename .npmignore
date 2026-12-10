@@ -1,12 +1,12 @@
 /src
 /node_modules
-/coverage
+/cache
 /docs
 /.github
 /AGENTS.md
 /CLAUDE.md
 /docker-compose.yml
-/jest.config.json
+/vitest.config.ts
 /renovate.json
 /tsconfig.json
 /tsconfig.eslint.json

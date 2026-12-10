@@ -1,12 +1,12 @@
 // The read cycle and routing of SolanaRouterService on a fake chain: the RPC is stubbed with blocks built here, so each case
 // controls exactly which transactions are in which slot.
-import { jest } from "@jest/globals";
 import { Controller, Injectable, Logger } from "@nestjs/common";
 import type { Type } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
 import { Test } from "@nestjs/testing";
 import { EventPattern, Payload } from "@nestjs/microservices";
 import { CronExpression, SchedulerRegistry } from "@nestjs/schedule";
+import { describe, expect, it, vi } from "vitest";
 
 import { BLOCK_EVENT, SOLANA_RPC, SolanaEventType } from "./solana-router.constants.js";
 import type { IBlockEvent, ILogEvent, ISolanaTransaction, ITransfer } from "./interfaces/index.js";
@@ -48,11 +48,11 @@ function fakeChain(head: bigint, blocks: Record<string, ISolanaTransaction[]>) {
       .map(BigInt)
       .filter(slot => slot >= from && slot <= to);
   const rpc = {
-    getSlot: jest.fn(() => ({ send: () => Promise.resolve(head) })),
+    getSlot: vi.fn(() => ({ send: () => Promise.resolve(head) })),
     getFirstAvailableBlock: () => ({ send: () => Promise.resolve(0n) }),
-    getBlocks: jest.fn((from: bigint, to: bigint) => ({ send: () => Promise.resolve(slotsOf(from, to)) })),
+    getBlocks: vi.fn((from: bigint, to: bigint) => ({ send: () => Promise.resolve(slotsOf(from, to)) })),
     // null: a block the node does not return
-    getBlock: jest.fn((slot: bigint) => ({
+    getBlock: vi.fn((slot: bigint) => ({
       send: (): Promise<{ transactions: ISolanaTransaction[] } | null> =>
         Promise.resolve({ transactions: blocks[String(slot)] ?? [] }),
     })),
@@ -194,8 +194,8 @@ async function reader(
     .useValue(rpc)
     .compile();
   const logger = module.get(Logger);
-  jest.spyOn(logger, "log").mockImplementation(() => undefined);
-  const error = jest.spyOn(logger, "error").mockImplementation(() => undefined);
+  vi.spyOn(logger, "log").mockImplementation(() => undefined);
+  const error = vi.spyOn(logger, "error").mockImplementation(() => undefined);
   return { service: module.get(SolanaRouterService), received: module.get(Received), error, module };
 }
 
