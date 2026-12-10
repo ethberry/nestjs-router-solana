@@ -1,6 +1,6 @@
 ---
 name: run-tests
-description: How to run tests in any ethberry repository (jest, Playwright, Hardhat/mocha, node:test, Storybook) so that the user sees every test's progress live. Read it before starting any test run, of any size, in any repository.
+description: How to run tests in any ethberry repository (Vitest, Playwright, Hardhat/mocha, node:test, Storybook) so that the user sees every test's progress live. Read it before starting any test run, of any size, in any repository.
 ---
 
 <!-- Shared file. Maintained outside this repository; local edits are overwritten. -->
@@ -34,7 +34,7 @@ npm run <test script> -- <its options> <files> 2>&1 | tee <log>  # an e2e or cha
 
 ```bash
 # ❌ BAD — the runner by name, filtered, in a scratchpad script: nobody sees which tests run or how they go
-bash /private/tmp/…/scratchpad/check.sh          # inside: node_modules/.bin/jest src | grep -E 'PASS|FAIL'
+bash /private/tmp/…/scratchpad/check.sh          # inside: node_modules/.bin/vitest run src | grep -E 'PASS|FAIL'
 npm t -- src/a.spec.ts > /tmp/run.log 2>&1        # only into a file
 npm t -- src/a.spec.ts 2>&1 | tail -20            # cut: the progress is gone
 npm ci --silent && npm t                          # silent, and the full suite
@@ -49,26 +49,27 @@ trash /tmp/ethberry-logs/framework/allowance.log              # once the report 
 
 ## Per runner: the command, and what the user sees
 
-| Runner                        | Command                                                                   | What is printed while it runs                                                                                                                                                  |
-| ----------------------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| jest                          | `npm t -- <files>`                                                        | with the progress reporter in the config: `✓ title (ms)` as each test ends; with `verbose` only: a file's tests together when the file ends (a long file is silent until then) |
-| jest, backend e2e (framework) | `npm run test:e2e -- --selectProjects <app>:e2e -- <files>`               | the same, per app                                                                                                                                                              |
-| Playwright                    | `npm run e2e -- --project=<app> <files>`, `npm run test:chain -- <files>` | `✓ n file › title (s)` as each test ends (`reporter: list` in the config)                                                                                                      |
-| Hardhat / mocha               | `npm t -- <files>` in the package                                         | `✔ title` per test (mocha `spec`)                                                                                                                                              |
-| node:test                     | `npm t -- <files>`                                                        | `✔ title (ms)` per test (`--test-reporter=spec` in the script)                                                                                                                 |
-| Storybook test-runner         | `npm run storybook:test -- <stories>`                                     | a line per story (`--verbose` in the script)                                                                                                                                   |
+| Runner                            | Command                                                                   | What is printed while it runs                                                                               |
+| --------------------------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Vitest                            | `npm t -- <files>`                                                        | `✓ title (ms)` per test as it ends (`reporters: ["verbose"]` in the config)                                 |
+| Vitest, backend e2e (framework)   | `npm run test:e2e -- <files>`                                             | the same, one database copy per worker                                                                      |
+| jest (a repository not moved yet) | `npm t -- <files>`                                                        | with `"verbose": true` and `"reporters": ["default"]` in the config: the tests of a file when the file ends |
+| Playwright                        | `npm run e2e -- --project=<app> <files>`, `npm run test:chain -- <files>` | `✓ n file › title (s)` as each test ends (`reporter: list` in the config)                                   |
+| Hardhat / mocha                   | `npm t -- <files>` in the package                                         | `✔ title` per test (mocha `spec`)                                                                           |
+| node:test                         | `npm t -- <files>`                                                        | `✔ title (ms)` per test (`--test-reporter=spec` in the script)                                              |
+| Storybook test-runner             | `npm run storybook:test -- <stories>`                                     | a line per story (`--verbose` in the script)                                                                |
 
 A config without its reporter is fixed in that repository's config (agent-kit#12), not with a flag in the command.
 
-**jest under an agent prints only the summary unless the config names its reporter.** jest 30 switches to its `agent` reporter whenever the environment has `CLAUDECODE`, `CLAUDE_CODE`, `AI_AGENT` or the like (every agent session sets them). That reporter ignores `verbose`. So the config that `npm t` uses holds both keys: `"verbose": true` and `"reporters": ["default"]`. In a multi-project config (a `projects` list), they go into the root config: `verbose` is a global option there.
+**Vitest lists every test only with `reporters: ["verbose"]` in its config** (the `vitest` rule). For a repository still on jest: **jest under an agent prints only the summary unless the config names its reporter.** jest 30 switches to its `agent` reporter whenever the environment has `CLAUDECODE`, `CLAUDE_CODE`, `AI_AGENT` or the like (every agent session sets them). That reporter ignores `verbose`. So the config that `npm t` uses holds both keys: `"verbose": true` and `"reporters": ["default"]`. In a multi-project config (a `projects` list), they go into the root config: `verbose` is a global option there.
 
 ## Where to run, per repository
 
 | Repository                                                        | Tests live in                                     | Run from                                                                                                                                                                         |
 | ----------------------------------------------------------------- | ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| package monorepos (common, mui, nestjs, license and their `-eth`) | `<package>/src/**/*.spec.ts`                      | the package folder: `npm t -- src/<file>.spec.ts` (its `test` runs typecheck, then jest)                                                                                         |
+| package monorepos (common, mui, nestjs, license and their `-eth`) | `<package>/src/**/*.spec.ts`                      | the package folder: `npm t -- src/<file>.spec.ts` (its `test` runs typecheck, then Vitest)                                                                                       |
 | framework, framework-ui: backend unit                             | `backend/apps/<app>/src/**/*.unit.spec.ts`        | `backend/`: `npm t -- <file>`                                                                                                                                                    |
-| framework, framework-ui: backend e2e                              | `backend/apps/<app>/test/*.e2e.spec.ts`           | `backend/`: `npm run test:e2e -- --selectProjects <app>:e2e -- <name>`                                                                                                           |
+| framework, framework-ui: backend e2e                              | `backend/apps/<app>/test/*.e2e.spec.ts`           | `backend/`: `npm run test:e2e -- apps/<app>/test/<name>`                                                                                                                         |
 | framework, framework-ui: UI and chain                             | `test/ui/<app>/*.spec.ts`, `test/chain/*.spec.ts` | the root, on the e2e stand: `npm run e2e -- --project=<app> <file>`, `npm run test:chain -- <file>`                                                                              |
 | mechanics                                                         | `test/<Area>/**/*.spec.ts`                        | the root: `npm t -- <file>`; Tron `npm run test:tron -- <file>`; Cosmos `npm run test:cosmos -- <file>` (its script also holds the `test/networks` glob, which runs too: say so) |
 | standards                                                         | `contracts/<package>/test/**`                     | the package folder: `npm t -- <file>` (the root `npm t` is the full run)                                                                                                         |
@@ -78,7 +79,7 @@ A config without its reporter is fixed in that repository's config (agent-kit#12
 
 ## While it runs and after
 
-- **Long is not hung.** A jest file without the progress reporter, a `tsc` inside `pretest`, a stand that boots: say
+- **Long is not hung.** A test file without the verbose reporter, a `tsc` inside `pretest`, a stand that boots: say
   in the chat before the start which step prints nothing for a while and why.
 - **Never a timeout** around the run and never a raised test timeout. A stuck test is stopped by its runner's own
   timeout; find the cause.

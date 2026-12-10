@@ -61,7 +61,7 @@ The user's rule (2026-11-19), repeated many times: a commit and a pull request c
 
 ## No workarounds: fix the cause in the right place
 
-**NO HACKS, NO CRUTCHES. EVERYTHING STRICTLY BY THE RULES.** The user, 2026-12-07, as one of the main rules the project is written by: if the short and quick way does not work, write an adapter in the right place, never a hack or a crutch. In particular, no mappers in JS tests (jest `moduleNameMapper` and the like): a test that needs one shows a cause to fix, not to map around. The only exception is the two official recipes of ts-jest and NestJS (agent-kit ADR 0001, the `jest` rule).
+**NO HACKS, NO CRUTCHES. EVERYTHING STRICTLY BY THE RULES.** The user, 2026-12-07, as one of the main rules the project is written by: if the short and quick way does not work, write an adapter in the right place, never a hack or a crutch. In particular, no mappers in JS tests (a Vitest `resolve.alias` that swaps a module for a stub, jest `moduleNameMapper` and the like): a test that needs one shows a cause to fix, not to map around. Path aliases come only from the `tsconfig` (`vite-tsconfig-paths`, the `vitest` rule; agent-kit ADR 0001).
 
 The user's rule (2026-11-19), for every project. When something does not fit (a value in the wrong shape, a double conversion, a type that does not match, a test that fails for a reason outside the test), do not patch around it where it shows up.
 
