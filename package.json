@@ -20,7 +20,7 @@
     "@solana-program/token": "0.18.0",
     "@solana/kit": "8.6.0",
     "@swc/core": "1.16.30",
-    "@types/node": "24.19.2",
+    "@types/node": "26.6.11",
     "cron": "4.4.0",
     "husky": "9.1.7",
     "lint-staged": "17.6.0",
