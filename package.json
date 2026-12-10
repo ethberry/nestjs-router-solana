@@ -9,7 +9,7 @@
   },
   "description": "Solana block reader for NestJS: routes transfers to controllers",
   "devDependencies": {
-    "@ethberry/eslint-config": "5.0.13",
+    "@ethberry/eslint-config": "5.4.0",
     "@nestjs/common": "12.5.0",
     "@nestjs/config": "12.1.1",
     "@nestjs/core": "12.5.0",

@@ -1,5 +1,5 @@
 import typescriptRules from "@ethberry/eslint-config/presets/ts.mjs";
-import mochaRules from "@ethberry/eslint-config/tests/mocha.mjs";
+import vitestRules from "@ethberry/eslint-config/tests/vitest.mjs";
 
 // DON'T ADD ANY RULES!
 // FIX YOUR SHIT!!!
@@ -26,5 +26,5 @@ export default [
   },
 
   ...typescriptRules,
-  ...mochaRules,
+  ...vitestRules,
 ];
