@@ -6,6 +6,7 @@ import type { TestingModule } from "@nestjs/testing";
 import { EventPattern, Payload } from "@nestjs/microservices";
 import { CronExpression } from "@nestjs/schedule";
 import { generateKeyPairSigner } from "@solana/kit";
+import { afterEach, describe, expect, it } from "vitest";
 
 import { BLOCK_EVENT, NATIVE, SolanaEventType } from "./solana-router.constants.js";
 import type { IBlockEvent, ILogEvent, ITransfer } from "./interfaces/index.js";

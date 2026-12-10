@@ -1,11 +1,11 @@
 // A cursor older than the node's first block: a node that keeps only recent blocks answers getBlocks below it from that
 // first block, silently; a node with full history (a BigTable-backed provider) returns the older slots. The RPC is
 // stubbed: a local validator's history starts at its own first slot.
-import { jest } from "@jest/globals";
 import { Logger } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
 import { Test } from "@nestjs/testing";
 import { CronExpression } from "@nestjs/schedule";
+import { describe, expect, it, vi } from "vitest";
 
 import { SOLANA_RPC } from "./solana-router.constants.js";
 import { SolanaRouterModule } from "./solana-router.module.js";
@@ -32,7 +32,7 @@ async function reader(slots: bigint[]) {
     .overrideProvider(SOLANA_RPC)
     .useValue(rpc)
     .compile();
-  jest.spyOn(module.get(Logger), "log").mockImplementation(() => undefined);
+  vi.spyOn(module.get(Logger), "log").mockImplementation(() => undefined);
   const service = module.get(SolanaRouterService);
   service.updateRegistry({ contractType: "WATCHED", contractAddress: ["Watched111111111111111111111111111111111111"] });
   return service;

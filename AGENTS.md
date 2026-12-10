@@ -16,9 +16,10 @@ Level 1: no dependencies on other `@ethberry/*` runtime packages.
 
 ## Gotchas
 
-- ESM only (`nodenext`, `.js` in relative imports). Jest runs with `NODE_OPTIONS=--experimental-vm-modules`.
+- ESM only (`nodenext`, `.js` in relative imports).
+- Tests run on Vitest (`vitest.config.ts`). `unplugin-swc` compiles the specs, because vite's own transform cannot read Nest's parameter decorators (`@Payload`) or emit the decorator metadata Nest's DI needs. Files run one at a time: they share the local node and its accounts.
 - `@solana/kit` and `@nestjs/*` are peers: one copy per app.
-- The chain test waits for real blocks: `testTimeout` in `jest.config.json` is raised for it (the testing rule's exception for chain tests).
+- The chain test waits for real blocks: `testTimeout` in `vitest.config.ts` is raised for it (the testing rule's exception for chain tests).
 - The container name and ports are this repository's own, so the node runs next to other EthBerry stands. Never `docker rm`; use `docker stop` / `docker start` (a restart is a new ledger).
 
 ## Docs
