@@ -126,19 +126,29 @@ npm run test:e2e -- --selectProjects core-eth:e2e -- erc721-mint
 The user's requirement (2026-12-07): the user sees every test run's progress while it runs and can tell that it is alive, not hung. The exact commands per runner and per repository are the `run-tests` skill; read it before a run.
 
 - **Say the files first**, then run them through the repository's npm script with the exact files: `npm t -- <files>`, `npm run test:e2e -- --selectProjects <app>:e2e -- <files>`, `npm run e2e -- --project=<app> <files>`. Never the runner by name (`jest`, `node_modules/.bin/…`, `npx`).
-- **Every line reaches the screen.** The only pipe is `tee <file>`. No quiet flags, no redirect into a file alone, no `grep`/`tail`/`head` after the run, no `timeout` around it, no scratchpad script that runs it out of sight.
-- **In the chat, foreground**; the user moves a long run to the background himself. A run started in the background copies its output with `2>&1 | tee <file>`, and the chat names that file.
+- **Every line reaches the log file, and the progress reaches the screen.** The first pipe is `tee <file>`. No quiet flags, no redirect into a file alone, no filter before `tee`, no `timeout` around it, no scratchpad script that runs it out of sight.
+- **In the chat, foreground**; the user moves a long run to the background himself.
 - **The reporter is set in the repository's test config**, not in the command: one line per test as it ends.
 
+### The log of a run: `tee` into a file first, filters after it
+
+The user's rule (2026-12-09): the console keeps only its last lines and drops the earlier ones; a filter without a log drops lines for good. «ты можешь выполнять grep вместе с t, проблем нету, весь лог остается в файле.»
+
+- **Every test run writes its whole output into a log file** with `2>&1 | tee <file>`, foreground or background: the file keeps every line. The chat names the file.
+- **A filter (`grep`, `tail`, `head`) may follow `tee` in the same pipe**: `tee` has already written every line to the file, and the filter only shortens what reaches the screen. A filter without `tee` in front of it loses the lines it drops for good; a failure that needs them means running the tests again. The details of a failure are read from the file.
+- **The log files live in the shared temp folder `/tmp/ethberry-logs/<repository>/`** (the user, 2026-12-10), never inside a repository and never in the session's scratchpad, and are deleted (`trash`) once the report names the result. None is left behind.
+
 ```bash
-# ❌ BAD — out of sight, cut, or only into a file
+# ❌ BAD — out of sight, only into a file, or filtered with no tee: the dropped lines are gone when a test fails
 bash /private/tmp/…/scratchpad/check.sh          # inside: node_modules/.bin/jest src | grep -E 'PASS|FAIL'
 npm t -- src/a.spec.ts 2>&1 | tail -20
 npm t -- src/a.spec.ts > /tmp/run.log 2>&1
+npm run test:e2e -- --selectProjects core-eth:e2e -- handlers 2>&1 | grep -E "PASS|FAIL"
 
-# ✅ GOOD — said in the chat: "Running src/hooks/use-allowance.spec.ts"; then
-npm t -- src/hooks/use-allowance.spec.ts
-npm t -- src/hooks/use-allowance.spec.ts 2>&1 | tee /private/tmp/…/allowance.log
+# ✅ GOOD — said in the chat: "Running handlers, log /tmp/ethberry-logs/framework/handlers.log"; tee keeps the whole run, grep only shortens the screen
+npm run test:e2e -- --selectProjects core-eth:e2e -- handlers 2>&1 | tee /tmp/ethberry-logs/framework/handlers.log | grep -E "PASS|FAIL"
+grep -n -A20 "●" /tmp/ethberry-logs/framework/handlers.log   # the details of a failure, from the file
+trash /tmp/ethberry-logs/framework/handlers.log              # once the report has the result
 ```
 
 ## Reporting results

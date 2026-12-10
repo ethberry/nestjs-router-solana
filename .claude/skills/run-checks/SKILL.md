@@ -38,24 +38,24 @@ timeout 10m npm run build                               # a guess that kills a s
 
 # ✅ GOOD — said in the chat: "Installing (a line per package), then the packages' build (a header per package)"
 npm ci --loglevel=http && npm run build
-npm run typecheck --workspaces 2>&1 | tee /private/tmp/…/typecheck.log
+npm run typecheck --workspaces 2>&1 | tee /tmp/ethberry-logs/framework/typecheck.log
 ```
 
 ## Per command: how to run it, and what the user sees
 
-| Command | Run it as | What is printed while it runs |
-|---|---|---|
-| install | `npm ci --loglevel=http` (`npm install --loglevel=http <pkg> -w <workspace>` to change a dependency) | a line per package fetched |
-| build, monorepo | `npm run build` at the root (`lerna run build`), or `npm run build --workspaces` | lerna: a block per package as each finishes; `--workspaces`: a header per package as it starts |
-| build, one app | `npm run build` in its folder (nest / SWC, webpack with `--progress`) | nest: a line per app; webpack: its percentage |
-| typecheck | `npm run typecheck` at a monorepo's root (`lerna run typecheck`: a block per package as each finishes), or in one package | **one `tsc` project prints nothing until it ends**: say so before the start |
-| lint | `npm run lint` in the package; the changed files: `npm run lint -- <files>` | **nothing on success**, the errors at the end: say so before the start. In some repositories `lint` is `eslint --fix` and rewrites files (framework, contracts-evm): check the script first |
-| format | `npm run format -- <files>` or `prettier --check <files>` on the changed files | two lines, whatever the number of files; it is fast |
-| docker: images | `docker compose pull` | a line per service, a line per layer while it downloads |
-| docker: services | `docker compose up -d <services>`; their logs `docker compose logs -f <service>` | a line per container as it starts |
-| docker: image build | `docker build --progress=plain …` | every build step |
-| the e2e stand | `npm run e2e:emulator`, `npm run e2e:stand` | the apps' start-up logs |
-| Solidity | `npm run compile` / `hardhat compile` in the package | `Compiled N Solidity files` at the end; silent before: say so |
+| Command             | Run it as                                                                                                                 | What is printed while it runs                                                                                                                                                           |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| install             | `npm ci --loglevel=http` (`npm install --loglevel=http <pkg> -w <workspace>` to change a dependency)                      | a line per package fetched                                                                                                                                                              |
+| build, monorepo     | `npm run build` at the root (`lerna run build`), or `npm run build --workspaces`                                          | lerna: a block per package as each finishes; `--workspaces`: a header per package as it starts                                                                                          |
+| build, one app      | `npm run build` in its folder (nest / SWC, webpack with `--progress`)                                                     | nest: a line per app; webpack: its percentage                                                                                                                                           |
+| typecheck           | `npm run typecheck` at a monorepo's root (`lerna run typecheck`: a block per package as each finishes), or in one package | **one `tsc` project prints nothing until it ends**: say so before the start                                                                                                             |
+| lint                | `npm run lint` in the package; the changed files: `npm run lint -- <files>`                                               | **nothing on success**, the errors at the end: say so before the start. In some repositories `lint` is `eslint --fix` and rewrites files (framework, mechanics): check the script first |
+| format              | `npm run format -- <files>` or `prettier --check <files>` on the changed files                                            | two lines, whatever the number of files; it is fast                                                                                                                                     |
+| docker: images      | `docker compose pull`                                                                                                     | a line per service, a line per layer while it downloads                                                                                                                                 |
+| docker: services    | `docker compose up -d <services>`; their logs `docker compose logs -f <service>`                                          | a line per container as it starts                                                                                                                                                       |
+| docker: image build | `docker build --progress=plain …`                                                                                         | every build step                                                                                                                                                                        |
+| the e2e stand       | `npm run e2e:emulator`, `npm run e2e:stand`                                                                               | the apps' start-up logs                                                                                                                                                                 |
+| Solidity            | `npm run compile` / `hardhat compile` in the package                                                                      | `Compiled N Solidity files` at the end; silent before: say so                                                                                                                           |
 
 Short commands (`git`, `gh`, `grep`, `cat`, `ls`, `jq`, `docker ps`, `docker exec`, `lsof`) need none of this: they end
 in seconds and their output is the result.

@@ -2,20 +2,22 @@
 
 # Long-running commands: inside the sandbox
 
-The user's rule (2026-12-04): every command runs only inside the agent's own sandbox. No progress indicator is required; the user asked to drop it, because a progress line does not show real progress.
+The user's rules (2026-12-04, 2026-12-09): every command runs only inside the agent's own sandbox, and the user sees every run's output while it goes («Почему ты запустил тесты без T?»).
 
 1. **Only inside the sandbox.** Every command runs with the Bash tool inside the sandbox. Never in a Terminal panel tab (`run_in_terminal`), never with the sandbox switched off, and never as a script started outside the sandbox, because those ask the user for permission every time. A step the sandbox really cannot do (Docker, for example) is asked once, through the permission prompt, and never worked around.
-2. **Long means in the background.** A command that may run longer than ~60 seconds runs with `run_in_background: true`, not with a raised foreground `timeout`, not in `&` subshells, and not in polling loops. Always long, no estimate needed:
-   - `npm i`, `npm ci`, `npm install`, `npm uninstall`;
-   - any build (`build`, `build:full`, `nest build`, `tsc` over a project, webpack);
-   - any test run (jest, playwright, hardhat, `npm t`, `test:e2e`);
-   - migrations;
-   - starting an app to see whether it starts;
-   - anything over many repositories.
-   Several steps go into one script in the scratchpad, run as `bash <script>`.
-3. **Output to a log file.** The command writes its full output to a log in the scratchpad (`2>&1 | tee <log>`, or `> <log> 2>&1`). Read the log afterwards with `grep` for what matters; never paste it whole into the chat.
-4. **One wake-up per run.** The background run wakes the agent once, when it ends, with its exit code. The script exits with the code of the step that decides the result, not of a filter after it (`set -o pipefail`, or `exit ${PIPESTATUS[0]}`). Meanwhile do other work or end the turn. Never poll the log, never use a watch that sends a message per line, and never wait without that wake-up. A run that may hang gets its own `timeout <minutes>m`.
-5. **In the chat:** one line when the run starts (what runs, the log's full path), then the result when it ends, fails or hangs. No progress lines.
+2. **Before the start, one line in the chat:** what runs, how many steps or tests, about how long, and the log's path.
+3. **`tee` first, always.** Every run writes its whole output through `2>&1 | tee <log>`; a filter (`grep`) may follow `tee`, never stand alone. Never `> <log> 2>&1` (nothing is visible while it runs), never a bare `grep`, `tail` or `head` on the output.
+4. **The log lives in the shared temp folder `/tmp/ethberry-logs/<repository>/`** (the user, 2026-12-10: «Ты можешь делать ее прям реально в temp? … пусть они все туда идут. А папку кэш тогда можно поудалять везде»), never inside a repository: no `cache/` folder and no `.gitignore` line for logs (a `cache/` pattern also hid the package folder `modules/cache` from git). Not the session's scratchpad either. A one-off log is trashed once the report names its result.
+5. **Run in parts short enough for the foreground Bash,** each part's result in the chat at once. A part that cannot be short (an install, a full build) runs with `run_in_background: true`, still through `tee`, and its result goes to the chat the moment it ends. Never a raised foreground `timeout`, `&` subshells or polling loops. The session answers every message meanwhile, and never stops a run the user is watching unless he says so.
+
+```bash
+# ❌ BAD (2026-12-09, the EVM suite) — nothing visible while it runs, the log in /private/tmp
+npm test > /private/tmp/…/standards.log 2>&1
+
+# ✅ GOOD — said in the chat: "Running test/Exchange (84 tests, ~2 min), log /tmp/ethberry-logs/mechanics/exchange.log"
+npm t -- test/Exchange/Exchange.spec.ts 2>&1 | tee /tmp/ethberry-logs/mechanics/exchange.log | grep -E "passing|failing|✔|✗|[0-9]+\)"
+```
+
 6. **Stop on a slip.** A command sent the wrong way (a terminal tab, outside the sandbox, a long foreground Bash) is admitted in the next message, stopped, and restarted the right way.
 
 ## A release over several repositories
