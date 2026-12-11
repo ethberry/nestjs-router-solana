@@ -4,7 +4,7 @@ How the package is built, what a published package contains, how a release is ma
 
 ## Build
 
-- `npm run build` compiles with `tsc` into `dist/` (`prebuild` empties it). ESM (`"type": "module"`, `nodenext`), exports from `dist/index.js` with `.d.ts` and source maps, target es2022.
+- `npm run build` compiles with `tsc` into `dist/` (`prebuild` empties it). ESM (`"type": "module"`, `nodenext`), exports from `dist/index.js` with `.d.ts` and source maps, target es2022. A second entry `./providers` (`dist/providers/rpc.js`) holds `solanaRpcProvider`, which reads the env through `@nestjs/config`; that peer is optional (`peerDependenciesMeta`), and the main entry never imports it, so an app without `@nestjs/config` installs and runs the router.
 - Specs and `test-utils.ts` are excluded by `tsconfig.json`; tests type-check through `tsconfig.test.json` (`npm run typecheck`, part of `npm run test`).
 - Not obfuscated: a single-package repository publishes plain code.
 

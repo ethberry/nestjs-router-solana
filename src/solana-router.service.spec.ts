@@ -1,6 +1,5 @@
 // Against the local Solana node of docker-compose.yml (SOLANA_RPC_URL, default http://localhost:8999).
 import { Controller, Injectable } from "@nestjs/common";
-import { ConfigModule } from "@nestjs/config";
 import { Test } from "@nestjs/testing";
 import type { TestingModule } from "@nestjs/testing";
 import { EventPattern, Payload } from "@nestjs/microservices";
@@ -70,12 +69,9 @@ async function startReader(
   watch: Partial<Record<ContractType, string[]>>,
   defaultCommitment = false,
 ) {
-  const options = { fromSlot, debug: true, cron: CronExpression.EVERY_SECOND };
+  const options = { rpcUrl: RPC_URL, fromSlot, debug: true, cron: CronExpression.EVERY_SECOND };
   const module = await Test.createTestingModule({
-    imports: [
-      ConfigModule.forRoot({ ignoreEnvFile: true, load: [() => ({ SOLANA_RPC_URL: RPC_URL })] }),
-      SolanaRouterModule.register(defaultCommitment ? options : { ...options, commitment: "confirmed" }),
-    ],
+    imports: [SolanaRouterModule.register(defaultCommitment ? options : { ...options, commitment: "confirmed" })],
     providers: [Received],
     controllers: [TestController],
   }).compile();

@@ -4,19 +4,22 @@ Reads Solana slot by slot and hands the transfers of watched addresses to Nest c
 
 ## Peers
 
-`@nestjs/common`, `@nestjs/core`, `@nestjs/config`, `@nestjs/microservices`, `@nestjs/schedule`, `cron`, `@solana/kit`, `rxjs`.
+`@nestjs/common`, `@nestjs/core`, `@nestjs/microservices`, `@nestjs/schedule`, `cron`, `@solana/kit`, `rxjs`. `@nestjs/config` is an optional peer: only the `/providers` entry needs it.
 
 ## Exports
 
+`@ethberry/nestjs-router-solana` (no `@nestjs/config`):
+
 - `SolanaRouterModule` (`register` / `registerAsync` with `ISolanaRouterModuleOptions`), `SolanaRouterService`.
 - `SolanaRouterService`: `updateRegistry({ contractType, contractAddress })`, `getRegistry()`, `getLastProcessedSlot()`, `listen()` (one run; the cron calls it).
-- `SolanaEventType.TRANSFER`, `BLOCK_EVENT`, `NATIVE`, `SOLANA_RPC` (the RPC provider token), `getTransfers(tx)`.
+- `SolanaEventType.TRANSFER`, `BLOCK_EVENT`, `NATIVE`, `SOLANA_RPC` (the RPC token), `getTransfers(tx)`.
 - Types: `ITransfer`, `IBlockEvent`, `ILogEvent`, `IContractOptions`, `ISolanaTransaction`, `ISolanaRouterModuleOptions`.
+
+`@ethberry/nestjs-router-solana/providers`: `solanaRpcProvider` (`SOLANA_RPC`, the app's own RPC from `SOLANA_RPC_URL` through `ConfigService`; required, a missing one fails at start). The router does not use it.
 
 ## Configuration
 
-- `SOLANA_RPC_URL`: the JSON-RPC endpoint.
-- Module options (`ISolanaRouterModuleOptions`): `fromSlot` (where to start), `commitment` (`finalized` by default), `chunkSize` (slots per run, default 100; also the most a failed run reads again), `cron`, `debug`. After a failed run the next cron ticks are skipped, doubling up to 15.
+- Module options (`ISolanaRouterModuleOptions`): `rpcUrl` (the JSON-RPC endpoint the router reads; its own RPC, not exported), `fromSlot` (where to start), `commitment` (`finalized` by default), `chunkSize` (slots per run, default 100; also the most a failed run reads again), `cron`, `debug`. After a failed run the next cron ticks are skipped, doubling up to 15.
 
 ## Example
 
@@ -25,8 +28,9 @@ Reads Solana slot by slot and hands the transfers of watched addresses to Nest c
   imports: [
     SolanaRouterModule.registerAsync({
       imports: [ConfigModule, SettingsModule],
-      inject: [SettingsService],
-      useFactory: async (settings: SettingsService) => ({
+      inject: [ConfigService, SettingsService],
+      useFactory: async (config: ConfigService, settings: SettingsService) => ({
+        rpcUrl: config.getOrThrow<string>("SOLANA_RPC_URL"),
         fromSlot: BigInt(await settings.retrieveByKey("SOLANA_SLOT")) + 1n,
         cron: CronExpression.EVERY_10_SECONDS,
         debug: false,
