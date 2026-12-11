@@ -4,8 +4,8 @@
 
 ## Configuration
 
-- `SOLANA_RPC_URL` (env, through `ConfigService`): the JSON-RPC endpoint the `SOLANA_RPC` provider (`createSolanaRpc` of `@solana/kit`) uses.
 - Module options (`ISolanaRouterModuleOptions`, `SolanaRouterModule.register` / `registerAsync`):
+  - `rpcUrl`: the JSON-RPC endpoint; the module builds its own `SOLANA_RPC` (`createSolanaRpc` of `@solana/kit`) from it, not exported. The module needs no `@nestjs/config`.
   - `fromSlot`: the first slot to read; the app passes its saved cursor + 1.
   - `commitment`: `finalized` by default. `confirmed` is faster, but a confirmed slot can still be rolled back; use it only where a rolled-back transfer does no harm (tests).
   - `chunkSize`: slots per run (one `getBlocks` call), default 100 (about 40 s of chain). It is also the most a failed run reads again.

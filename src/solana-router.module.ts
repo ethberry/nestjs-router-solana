@@ -1,15 +1,26 @@
 import { Logger, Module, OnModuleDestroy, OnModuleInit } from "@nestjs/common";
-import { ConfigModule } from "@nestjs/config";
 import { DiscoveryModule } from "@nestjs/core";
 import { ScheduleModule } from "@nestjs/schedule";
+import { createSolanaRpc } from "@solana/kit";
+import type { Rpc, SolanaRpcApi } from "@solana/kit";
 
-import { solanaRpcProvider } from "./providers/rpc.js";
+import type { ISolanaRouterModuleOptions } from "./interfaces/index.js";
 import { SolanaRouterService } from "./solana-router.service.js";
-import { ConfigurableModuleClass } from "./solana-router.module-definition.js";
+import { SOLANA_RPC } from "./solana-router.constants.js";
+import { ConfigurableModuleClass, MODULE_OPTIONS_TOKEN } from "./solana-router.module-definition.js";
+
+// The router's own RPC, on the endpoint of its options; not exported, so it never meets an app's SOLANA_RPC
+const routerRpcProvider = {
+  provide: SOLANA_RPC,
+  inject: [MODULE_OPTIONS_TOKEN],
+  useFactory: ({ rpcUrl }: ISolanaRouterModuleOptions): Rpc<SolanaRpcApi> => {
+    return createSolanaRpc(rpcUrl);
+  },
+};
 
 @Module({
-  imports: [ConfigModule, DiscoveryModule, ScheduleModule.forRoot()],
-  providers: [solanaRpcProvider, Logger, SolanaRouterService],
+  imports: [DiscoveryModule, ScheduleModule.forRoot()],
+  providers: [routerRpcProvider, Logger, SolanaRouterService],
   exports: [SolanaRouterService],
 })
 export class SolanaRouterModule extends ConfigurableModuleClass implements OnModuleInit, OnModuleDestroy {

@@ -20,7 +20,7 @@ Level 1: no dependencies on other `@ethberry/*` runtime packages.
 - Tests run on Vitest (`vitest.config.ts`). `unplugin-swc` compiles the specs, because vite's own transform cannot read Nest's parameter decorators (`@Payload`) or emit the decorator metadata Nest's DI needs. Files run one at a time: they share the local node and its accounts.
 - `@solana/kit` and `@nestjs/*` are peers: one copy per app.
 - The test that reads at `finalized` waits about 32 slots for its transfer to finalize: only that test has a longer timeout (the testing rule's exception for chain tests); every other test runs on Vitest's default.
-- The container name and ports are this repository's own, so the node runs next to other EthBerry stands. Never `docker rm`; use `docker stop` / `docker start` (a restart is a new ledger).
+- The container name and ports are this repository's own, so the node runs next to other EthBerry stands. Never `docker rm`; use `docker stop` / `docker start`. The ledger lives in the container (no volume): a restart keeps it, only a recreated container starts a new one. A ledger whose snapshot was cut by a stop (`failed to load bank: … incomplete frame`) does not start again; it needs a recreated container, which is the user's call.
 
 ## Docs
 

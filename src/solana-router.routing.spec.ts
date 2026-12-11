@@ -2,7 +2,6 @@
 // controls exactly which transactions are in which slot.
 import { Controller, Injectable, Logger } from "@nestjs/common";
 import type { Type } from "@nestjs/common";
-import { ConfigModule } from "@nestjs/config";
 import { Test } from "@nestjs/testing";
 import { EventPattern, Payload } from "@nestjs/microservices";
 import { CronExpression, SchedulerRegistry } from "@nestjs/schedule";
@@ -184,8 +183,14 @@ async function reader(
 ) {
   const module = await Test.createTestingModule({
     imports: [
-      ConfigModule.forRoot({ ignoreEnvFile: true }),
-      SolanaRouterModule.register({ fromSlot, chunkSize, debug: false, cron: CronExpression.EVERY_HOUR }),
+      // the RPC is a fake chain (overrideProvider below): rpcUrl is never asked
+      SolanaRouterModule.register({
+        rpcUrl: "http://localhost:8999",
+        fromSlot,
+        chunkSize,
+        debug: false,
+        cron: CronExpression.EVERY_HOUR,
+      }),
     ],
     providers: [Received, Failure],
     controllers,

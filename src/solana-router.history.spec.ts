@@ -2,7 +2,6 @@
 // first block, silently; a node with full history (a BigTable-backed provider) returns the older slots. The RPC is
 // stubbed: a local validator's history starts at its own first slot.
 import { Logger } from "@nestjs/common";
-import { ConfigModule } from "@nestjs/config";
 import { Test } from "@nestjs/testing";
 import { CronExpression } from "@nestjs/schedule";
 import { describe, expect, it, vi } from "vitest";
@@ -25,8 +24,13 @@ async function reader(slots: bigint[]) {
   };
   const module = await Test.createTestingModule({
     imports: [
-      ConfigModule.forRoot({ ignoreEnvFile: true }),
-      SolanaRouterModule.register({ fromSlot: CURSOR, debug: false, cron: CronExpression.EVERY_HOUR }),
+      // the RPC is a stub (overrideProvider below): rpcUrl is never asked
+      SolanaRouterModule.register({
+        rpcUrl: "http://localhost:8999",
+        fromSlot: CURSOR,
+        debug: false,
+        cron: CronExpression.EVERY_HOUR,
+      }),
     ],
   })
     .overrideProvider(SOLANA_RPC)
