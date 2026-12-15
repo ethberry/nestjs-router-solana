@@ -4,7 +4,7 @@
 
 ## Configuration
 
-- Module options (`ISolanaRouterModuleOptions`, `SolanaRouterModule.register` / `registerAsync`):
+- Module options (`ISolanaRouterModuleOptions`, `SolanaRouterModule.forRoot` / `forRootAsync`, once in the app; feature modules import `forFeature()`, see [module-setup.md](module-setup.md)):
   - `rpcUrl`: the JSON-RPC endpoint; the module builds its own `SOLANA_RPC` (`createSolanaRpc` of `@solana/kit`) from it, not exported. The module needs no `@nestjs/config`.
   - `fromSlot`: the first slot to read; the app passes its saved cursor + 1.
   - `commitment`: `finalized` by default. `confirmed` is faster, but a confirmed slot can still be rolled back; use it only where a rolled-back transfer does no harm (tests).
@@ -13,7 +13,7 @@
 
 ## Cycle (`listen`)
 
-`init()` (from `SolanaRouterModule.onModuleInit`) registers a cron job (`solanaListener_<id>` in `SchedulerRegistry`). A tick starts `listen()`.
+`init()` (from the router's core module, on its init) registers a cron job (`solanaListener_<id>` in `SchedulerRegistry`). A tick starts `listen()`.
 
 - After a failed run (a node error, the history check) the next ticks are skipped, doubling: 1, 3, 7, up to 15 ticks, so after a node outage the reader tries again within 16 ticks. A tick that finds a run the app started itself still going does nothing and does not touch the count. A failing handler does not fail the run. Every failure is logged as an error with its count (`Run failed N time(s) in a row, next try in M tick(s): …`). A successful run resets the count.
 - `listen()` runs one range at a time: a call while a run is going (a cron tick, or the app calling it) returns at once.
@@ -38,7 +38,7 @@ An event can still come twice after a restart before the app saved the cursor (t
 
 ### Shutdown
 
-`destroy()` (from `SolanaRouterModule.onModuleDestroy`) stops and removes the cron job. A run in progress stops before its next handler and does not move the cursor.
+`destroy()` (from the router's core module, on its destroy) stops and removes the cron job. A run in progress stops before its next handler and does not move the cursor.
 
 ## Transfers (`getTransfers`)
 
