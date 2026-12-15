@@ -10,7 +10,8 @@ Reads Solana slot by slot and hands the transfers of watched addresses to Nest c
 
 `@ethberry/nestjs-router-solana` (no `@nestjs/config`):
 
-- `SolanaRouterModule` (`register` / `registerAsync` with `ISolanaRouterModuleOptions`), `SolanaRouterService`.
+- `SolanaRouterModule`: `forRoot` / `forRootAsync` (with `ISolanaRouterModuleOptions`) once, in the app's root module; `forFeature()` in each module that injects `SolanaRouterService`. The app has one router (RPC, service, block listener, registry), however many modules import `forFeature()`. No module of the package is global except the inner one that holds the options.
+- `SolanaRouterService`.
 - `SolanaRouterService`: `updateRegistry({ contractType, contractAddress })`, `getRegistry()`, `getLastProcessedSlot()`, `listen()` (one run; the cron calls it).
 - `SolanaEventType.TRANSFER`, `BLOCK_EVENT`, `NATIVE`, `SOLANA_RPC` (the RPC token), `getTransfers(tx)`.
 - Types: `ITransfer`, `IBlockEvent`, `ILogEvent`, `IContractOptions`, `ISolanaTransaction`, `ISolanaRouterModuleOptions`.
@@ -24,9 +25,10 @@ Reads Solana slot by slot and hands the transfers of watched addresses to Nest c
 ## Example
 
 ```ts
+// once, in the app's root module
 @Module({
   imports: [
-    SolanaRouterModule.registerAsync({
+    SolanaRouterModule.forRootAsync({
       imports: [ConfigModule, SettingsModule],
       inject: [ConfigService, SettingsService],
       useFactory: async (config: ConfigService, settings: SettingsService) => ({
@@ -36,7 +38,14 @@ Reads Solana slot by slot and hands the transfers of watched addresses to Nest c
         debug: false,
       }),
     }),
+    PaymentModule,
   ],
+})
+export class AppModule {}
+
+// in each module that injects SolanaRouterService
+@Module({
+  imports: [SolanaRouterModule.forFeature(), SettingsModule],
   controllers: [PaymentController],
 })
 export class PaymentModule {}

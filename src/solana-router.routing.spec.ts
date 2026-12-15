@@ -184,7 +184,7 @@ async function reader(
   const module = await Test.createTestingModule({
     imports: [
       // the RPC is a fake chain (overrideProvider below): rpcUrl is never asked
-      SolanaRouterModule.register({
+      SolanaRouterModule.forRoot({
         rpcUrl: "http://localhost:8999",
         fromSlot,
         chunkSize,

@@ -71,7 +71,7 @@ async function startReader(
 ) {
   const options = { rpcUrl: RPC_URL, fromSlot, debug: true, cron: CronExpression.EVERY_SECOND };
   const module = await Test.createTestingModule({
-    imports: [SolanaRouterModule.register(defaultCommitment ? options : { ...options, commitment: "confirmed" })],
+    imports: [SolanaRouterModule.forRoot(defaultCommitment ? options : { ...options, commitment: "confirmed" })],
     providers: [Received],
     controllers: [TestController],
   }).compile();

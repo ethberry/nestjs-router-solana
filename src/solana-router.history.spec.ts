@@ -25,7 +25,7 @@ async function reader(slots: bigint[]) {
   const module = await Test.createTestingModule({
     imports: [
       // the RPC is a stub (overrideProvider below): rpcUrl is never asked
-      SolanaRouterModule.register({
+      SolanaRouterModule.forRoot({
         rpcUrl: "http://localhost:8999",
         fromSlot: CURSOR,
         debug: false,
